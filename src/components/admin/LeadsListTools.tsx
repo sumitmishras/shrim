@@ -1,6 +1,7 @@
 'use client'
 import { useAuth, useListQuery } from '@payloadcms/ui'
 import type { Where } from 'payload'
+import Icon from './dashboard/Icon'
 
 type Chip = { key: string; label: string; field: string; op: string; options: [string, string][] }
 
@@ -73,8 +74,8 @@ export default function LeadsListTools() {
         </select>
       </label>
       <div className="shrim-filter-actions">
-        {active && <button type="button" onClick={() => apply({})}>Clear filters</button>}
-        {user?.role === 'admin' && <a href={`/api/leads/export${exportQs.toString() ? `?${exportQs}` : ''}`} download>⬇ Export CSV</a>}
+        {active && <button type="button" onClick={() => apply({})}><Icon name="x" /> Clear filters</button>}
+        {user?.role === 'admin' && <a href={`/api/leads/export${exportQs.toString() ? `?${exportQs}` : ''}`} download><Icon name="download" /> Export CSV</a>}
       </div>
     </div>
   )

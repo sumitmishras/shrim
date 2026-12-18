@@ -18,7 +18,7 @@ import { Reveal } from '@/components/Reveal'
 import { Section, SectionHead } from '@/components/Section'
 import { Testimonials } from '@/components/Testimonials'
 import { Crumbs, JsonLd } from '@/components/JsonLd'
-import { articleLd, faqLd, serviceLd } from '@/lib/jsonld'
+import { faqLd, serviceLd } from '@/lib/jsonld'
 
 export function generateStaticParams() {
   return []

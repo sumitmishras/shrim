@@ -9,7 +9,7 @@ import { pageMeta } from '@/lib/meta'
 import { Photo } from '@/components/Photo'
 import { Reveal } from '@/components/Reveal'
 import { PageHero, Section } from '@/components/Section'
-import { Crumbs, JsonLd } from '@/components/JsonLd'
+import { Crumbs } from '@/components/JsonLd'
 
 type P = { params: Promise<{ locale: string }> }
 

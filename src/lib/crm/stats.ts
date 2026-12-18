@@ -8,10 +8,10 @@ export const STATUS_LABEL: Record<string, string> = {
 export const CHANNELS = ['google-ads', 'meta-ads', 'organic', 'gbp', 'direct', 'whatsapp', 'other'] as const
 export const CHANNEL_LABEL: Record<string, string> = { 'google-ads': 'Google Ads', 'meta-ads': 'Meta Ads', organic: 'Organic', gbp: 'Google Business', direct: 'Direct', whatsapp: 'WhatsApp', other: 'Other' }
 
-export type LeadRow = { id: number | string; reference?: string | null; name: string; phone: string; status: string; scoreBand?: string | null; service?: string | null; nextFollowUp?: string | null; createdAt: string }
+export type LeadRow = { id: number | string; reference?: string | null; name: string; phone: string; status: string; scoreBand?: string | null; service?: string | null; locality?: string | null; nextFollowUp?: string | null; createdAt: string }
 
 const OPEN = { status: { not_in: ['won', 'lost'] } }
-const SELECT = { reference: true, name: true, phone: true, status: true, scoreBand: true, service: true, nextFollowUp: true, createdAt: true } as const
+const SELECT = { reference: true, name: true, phone: true, status: true, scoreBand: true, service: true, locality: true, nextFollowUp: true, createdAt: true } as const
 
 /** Follow-up lists: due today, overdue (with days late). Pure so it can be unit-tested. */
 export function splitFollowUps(rows: LeadRow[], today: string) {

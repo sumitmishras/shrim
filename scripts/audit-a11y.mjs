@@ -5,8 +5,10 @@ import AxeBuilder from '@axe-core/playwright'
 
 const base = process.argv.find((a) => a.startsWith('http')) || 'http://localhost:3000'
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7)
+// A published project page to check (the demo data from `npm run samples:publish` has nine).
+const projectPath = await fetch(`${base}/api/projects?limit=1&depth=0&where[status][equals]=published`).then((r) => r.json()).then((d) => (d.docs?.[0] ? `/projects/${d.docs[0].slug}` : null)).catch(() => null)
 const paths = [
-  '/', '/services', '/services/house-construction', '/services/fabrication', '/commercial', '/projects', '/projects/sample-project-1', '/about', '/contact', '/guides',
+  '/', '/services', '/services/house-construction', '/services/fabrication', '/commercial', '/projects', ...(projectPath ? [projectPath] : []), '/about', '/contact', '/guides',
   '/privacy-policy', '/site-visit', '/cost-calculator?area=1800&floors=2', '/thank-you?ref=SHR-2026-0001', '/this-page-does-not-exist',
 ].filter((p) => !only || p.includes(only))
 
@@ -55,7 +57,7 @@ for (let i = 0; i < 18; i++) {
   }))
 }
 const noFocus = stops.filter((s) => s && !s.visible)
-const skip = await kp.evaluate(() => { document.activeElement?.blur(); return null })
+await kp.evaluate(() => { document.activeElement?.blur(); return null })
 await kp.goto(base + '/'); await kp.keyboard.press('Tab')
 const skipLink = await kp.evaluate(() => { const e = document.activeElement; const b = e.getBoundingClientRect(); return { text: e.textContent.trim(), onScreen: b.width > 10 && b.top >= 0 } })
 await browser.close()

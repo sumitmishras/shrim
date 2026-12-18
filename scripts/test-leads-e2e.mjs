@@ -17,6 +17,9 @@ const leads = async () => (await api('/leads?where[name][like]=E2E&limit=100&sor
 const byName = async (n) => (await leads()).find((l) => l.name === n)
 const setSettings = (d) => api('/globals/siteSettings', { method: 'POST', body: JSON.stringify(d) })
 
+// Known test numbers for the run; whatever was there before (real or demo) is put back at the end.
+const before = await api('/globals/siteSettings?depth=0')
+const original = { whatsapp: before.whatsapp ?? 'PLACEHOLDER', phone: before.phone ?? 'PLACEHOLDER' }
 await setSettings({ whatsapp: '919999999999', phone: '+91 99999 99999' })
 await api('/leads?where[name][like]=E2E', { method: 'DELETE' })
 
@@ -239,7 +242,7 @@ try {
 // ---- cleanup
 const all = await leads()
 await api('/leads?where[name][like]=E2E', { method: 'DELETE' })
-await setSettings({ whatsapp: 'PLACEHOLDER', phone: 'PLACEHOLDER' })
+await setSettings(original)
 await browser.close()
 console.log(`\ncleaned up ${all.length} test leads`)
 console.log(fails ? `${fails} FAILED` : 'All end-to-end checks passed.')

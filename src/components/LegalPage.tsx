@@ -7,7 +7,7 @@ import { getSiteSettings } from '@/lib/site'
 import { LeadCta } from './LeadCta'
 import { Prose } from './Prose'
 import { PageHero, Section } from './Section'
-import { Crumbs, JsonLd } from '@/components/JsonLd'
+import { Crumbs } from '@/components/JsonLd'
 
 type Slug = 'commercial' | 'privacy-policy' | 'terms'
 

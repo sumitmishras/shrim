@@ -5,7 +5,6 @@
 import { chromium } from 'playwright'
 import fs from 'fs'
 import os from 'os'
-import path from 'path'
 
 const BASE = process.env.BASE_URL || 'http://localhost:3000'
 const env = Object.fromEntries(fs.readFileSync(new URL('../.env', import.meta.url), 'utf8').split('\n').filter((l) => l.includes('=') && !l.startsWith('#')).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]))
@@ -34,14 +33,15 @@ try {
   await J(`/services/${svc.id}`, { method: 'PATCH', body: JSON.stringify({ title: orig }) })
   ok(!(await text('/services/interior')).includes('CACHE-TEST'), 'reverting is also immediate')
   // hiding a project
-  const proj = (await J('/projects?where[slug][equals]=sample-project-1&limit=1&depth=0')).docs[0]
+  const proj = (await J('/projects?where[status][equals]=published&limit=1&depth=0&sort=-createdAt')).docs[0]
   if (proj) {
-    await text('/projects/sample-project-1')
+    const url = `/projects/${proj.slug}`
+    await text(url)
     await J(`/projects/${proj.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'draft' }) })
     cleanup.push(() => J(`/projects/${proj.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'published' }) }))
-    ok((await fetch(BASE + '/projects/sample-project-1')).status === 404, 'unpublishing a project removes its page at once')
+    ok((await fetch(BASE + url)).status === 404, 'unpublishing a project removes its page at once')
     await J(`/projects/${proj.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'published' }) })
-    ok((await fetch(BASE + '/projects/sample-project-1')).status === 200, 'publishing brings it back at once')
+    ok((await fetch(BASE + url)).status === 200, 'publishing brings it back at once')
   }
 
   // ===== 2. Security headers
@@ -60,7 +60,8 @@ try {
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 120)))
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::/.test(m.text())) errors.push(m.text().slice(0, 120)) })
   const visit = async (u) => { await page.goto(BASE + u, { waitUntil: 'load' }); await page.waitForTimeout(900); return page.evaluate(() => window.__csp) }
-  const siteUrls = ['/', '/hi', '/services/interior', '/projects/sample-project-1', '/contact', '/site-visit', '/cost-calculator?area=1800&floors=2', '/about', '/privacy-policy']
+  const anyProject = (await J('/projects?where[status][equals]=published&limit=1&depth=0')).docs[0]
+  const siteUrls = ['/', '/hi', '/services/interior', anyProject ? `/projects/${anyProject.slug}` : '/projects', '/contact', '/site-visit', '/cost-calculator?area=1800&floors=2', '/about', '/privacy-policy']
   const bad = []
   for (const u of siteUrls) { const v = await visit(u); if (v.length) bad.push(`${u}: ${v.slice(0, 2)}`) }
   ok(bad.length === 0, `no CSP violations on ${siteUrls.length} public pages (incl. the Google Map)${bad.length ? ' -> ' + bad : ''}`)

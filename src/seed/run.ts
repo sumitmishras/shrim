@@ -79,6 +79,8 @@ async function seedGuides(payload: Payload, log: Log) {
 }
 
 async function seedSamples(payload: Payload, serviceIds: Record<string, number>, log: Log) {
+  // Template drafts for a brand-new site only. Once any project exists (real or demo), a deleted template must not come back on the next deploy.
+  if ((await payload.count({ collection: 'projects' })).totalDocs > 0) return log('projects exist, sample drafts skipped')
   for (const n of [1, 2] as const) {
     const p = sampleProject(n)
     const slug = `sample-project-${n}`

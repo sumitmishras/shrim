@@ -106,7 +106,7 @@ export const Leads: CollectionConfig = {
                 { label: 'Not genuine', value: 'not-genuine' }, { label: 'No response', value: 'no-response' }, { label: 'Other', value: 'other' },
               ],
             },
-            { name: 'nextFollowUp', type: 'date', index: true, admin: { date: { pickerAppearance: 'dayOnly' } } },
+            { name: 'nextFollowUp', type: 'date', index: true, admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' } } },
             { name: 'assignedTo', type: 'relationship', relationTo: 'users', access: locked },
             {
               type: 'row',
@@ -129,7 +129,7 @@ export const Leads: CollectionConfig = {
               fields: [
                 ro({ name: 'quotationAmount', type: 'number', label: 'Quotation (₹)' }),
                 ro({ name: 'wonAmount', type: 'number', label: 'Won amount (₹)' }),
-                ro({ name: 'wonDate', type: 'date', admin: { date: { pickerAppearance: 'dayOnly' } } }),
+                ro({ name: 'wonDate', type: 'date', admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' } } }),
               ],
             },
             {
@@ -164,7 +164,7 @@ export const Leads: CollectionConfig = {
             ro({ name: 'timeline', type: 'select', options: [
               { label: 'Immediately', value: 'immediately' }, { label: '1–3 months', value: '1-3-months' }, { label: '3–6 months', value: '3-6-months' }, { label: 'Just exploring', value: 'exploring' },
             ] }),
-            ro({ name: 'preferredVisitDate', type: 'date', admin: { date: { pickerAppearance: 'dayOnly' } } }),
+            ro({ name: 'preferredVisitDate', type: 'date', admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' } } }),
             ro({ name: 'preferredVisitSlot', type: 'select', options: [{ label: 'Morning', value: 'morning' }, { label: 'Afternoon', value: 'afternoon' }, { label: 'Evening', value: 'evening' }] }),
             ro({ name: 'message', type: 'textarea' }),
             ro({ name: 'calculator', type: 'json', admin: { description: 'Calculator inputs and the estimate shown to the visitor' } }),

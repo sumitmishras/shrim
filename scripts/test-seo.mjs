@@ -11,10 +11,14 @@ const ld = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\
 const meta = (html, key) => (html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`)) || [])[1]
 const tok = (await (await fetch(`${BASE}/api/users/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: env.SEED_ADMIN_EMAIL, password: env.SEED_ADMIN_PASSWORD }) })).json()).token
 const A = (p, init = {}) => fetch(`${BASE}/api${p}`, { ...init, headers: { Authorization: `JWT ${tok}`, 'content-type': 'application/json' } }).then((r) => r.json())
+// Any published project with an "after" photo (`npm run samples:publish` loads nine).
+const proj0 = (await A('/projects?where[status][equals]=published&limit=50&depth=0&sort=-createdAt')).docs?.find((p) => p.afterImages?.length)
+if (!proj0) { console.log('FAIL  needs a published project with photos: run `npm run samples:publish` first'); process.exit(1) }
+const PROJ = `/projects/${proj0.slug}`
 
 // a published guide with a hostile title, to test Article markup and escaping
 const lex = (t) => ({ root: { type: 'root', version: 1, direction: 'ltr', format: '', indent: 0, children: [{ type: 'paragraph', version: 1, direction: 'ltr', format: '', indent: 0, textFormat: 0, children: [{ type: 'text', version: 1, text: t, detail: 0, format: 0, mode: 'normal', style: '' }] }] } })
-const g = (await A('/guides', { method: 'POST', body: JSON.stringify({ title: 'SEO TEST </script><script>alert(1)</script>', slug: 'seo-test-guide', status: 'published', publishedAt: new Date().toISOString(), content: lex('Hello.') }) })).doc
+await A('/guides', { method: 'POST', body: JSON.stringify({ title: 'SEO TEST </script><script>alert(1)</script>', slug: 'seo-test-guide', status: 'published', publishedAt: new Date().toISOString(), content: lex('Hello.') }) })
 try {
   // robots + sitemap
   const robots = (await get('/robots.txt')).text
@@ -25,7 +29,7 @@ try {
   const paths = locs.map(path)
   ok(sm.status === 200 && /xml/.test(sm.type) && locs.length >= 26, `sitemap.xml: ${locs.length} URLs`)
   ok(paths.includes('/') && paths.includes('/hi') && paths.includes('/services/house-construction') && paths.includes('/hi/services/interior') && paths.includes('/privacy-policy') && paths.includes('/hi/terms'), 'sitemap has both languages for pages and services')
-  ok(paths.includes('/projects/sample-project-1') && paths.includes('/seo-test-guide'.replace('/', '/guides/')), 'sitemap has published projects and guides')
+  ok(paths.includes(PROJ) && paths.includes('/seo-test-guide'.replace('/', '/guides/')), 'sitemap has published projects and guides')
   ok(!paths.some((p) => p.includes('thank-you')) && !paths.some((p) => p.startsWith('/admin')), 'sitemap leaves out /thank-you and /admin')
   ok((sm.text.match(/hreflang="hi"/g) || []).length === locs.length && (sm.text.match(/hreflang="en"/g) || []).length === locs.length, 'every sitemap URL has hreflang alternates')
   ok(!paths.includes('/guides/' + 'draft-one'), 'draft content is not in the sitemap')
@@ -36,13 +40,13 @@ try {
   ok(meta(home, 'og:locale') === 'en_IN' && meta((await get('/hi')).text, 'og:locale') === 'hi_IN', 'og:locale per language')
   const og = await fetch(BASE + '/og-default.jpg')
   ok(og.status === 200 && og.headers.get('content-type') === 'image/jpeg', 'default OG image is served')
-  const proj = (await get('/projects/sample-project-1')).text
+  const proj = (await get(PROJ)).text
   ok(/og:image" content="http[^"]*\/api\/media\/file\/[^"]*after/.test(proj), 'project page uses its own photo as the Open Graph image')
   ok((await get('/thank-you')).text.includes('noindex'), '/thank-you is noindex')
   ok((await fetch(BASE + '/icon.svg')).status === 200 && (await fetch(BASE + '/apple-icon.png')).status === 200 && (await fetch(BASE + '/logo.svg')).status === 200, 'favicon, apple icon and logo are served')
 
   // JSON-LD
-  const pages = ['/', '/hi', '/services', '/services/interior', '/hi/services/interior', '/projects', '/projects/sample-project-1', '/about', '/contact', '/commercial', '/privacy-policy', '/guides', '/guides/seo-test-guide', '/hi/guides/seo-test-guide', '/cost-calculator', '/site-visit']
+  const pages = ['/', '/hi', '/services', '/services/interior', '/hi/services/interior', '/projects', PROJ, '/about', '/contact', '/commercial', '/privacy-policy', '/guides', '/guides/seo-test-guide', '/hi/guides/seo-test-guide', '/cost-calculator', '/site-visit']
   let allValid = true
   const byPage = {}
   for (const p of pages) {
@@ -62,7 +66,7 @@ try {
   ok(sv.provider['@id'] === o['@id'] && sv.areaServed.name === 'Lucknow' && byPage['/services/interior'].find((x) => x['@type'] === 'FAQPage').mainEntity.length === 4, 'Service provider is the organisation; 4 service FAQs')
   const hs = byPage['/hi/services/interior'].find((x) => x['@type'] === 'Service')
   ok(hs.url.includes('/hi/services/interior') && /[\u0900-\u097F]/.test(hs.name) && byPage['/hi/services/interior'].find((x) => x['@type'] === 'BreadcrumbList').itemListElement[1].item.includes('/hi/services'), 'Hindi page: Hindi name and /hi URLs in markup')
-  const bc = byPage['/projects/sample-project-1'].find((x) => x['@type'] === 'BreadcrumbList')
+  const bc = byPage[PROJ].find((x) => x['@type'] === 'BreadcrumbList')
   ok(bc.itemListElement.length === 3 && bc.itemListElement.map((i) => i.position).join() === '1,2,3', 'project page: 3-level BreadcrumbList')
   ok(pages.filter((p) => p !== '/' && p !== '/hi').every((p) => types(p).includes('BreadcrumbList')), 'BreadcrumbList on every inner page')
   const art = byPage['/guides/seo-test-guide'].find((x) => x['@type'] === 'Article')

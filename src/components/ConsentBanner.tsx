@@ -1,16 +1,22 @@
 'use client'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionary'
 import { track } from '@/lib/track'
 
 const KEY = 'shrim_consent'
 const OPEN_EVENT = 'shrim:open-consent'
+const CHANGE_EVENT = 'shrim:consent-change'
 type Stored = { v: 1; analytics: boolean; ads: boolean; at: string }
 declare global { interface Window { gtag?: (...a: unknown[]) => void } }
 
 const read = (): Stored | null => { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s?.v === 1 ? s : null } catch { return null } }
+const hasChoice = () => read() !== null
+const subscribe = (cb: () => void) => {
+  window.addEventListener('storage', cb); window.addEventListener(CHANGE_EVENT, cb)
+  return () => { window.removeEventListener('storage', cb); window.removeEventListener(CHANGE_EVENT, cb) }
+}
 
 function save(analytics: boolean, ads: boolean) {
   const v = (b: boolean) => (b ? 'granted' : 'denied')
@@ -19,26 +25,28 @@ function save(analytics: boolean, ads: boolean) {
   document.cookie = `shrim_ads_consent=${ads ? 1 : 0}; Max-Age=${180 * 86400}; Path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`
   window.gtag?.('consent', 'update', { analytics_storage: v(analytics), ad_storage: v(ads), ad_user_data: v(ads), ad_personalization: v(ads) })
   track('consent_update', { analytics_storage: v(analytics), ad_storage: v(ads) })
+  window.dispatchEvent(new Event(CHANGE_EVENT))
 }
 
 /** Cookie banner. Only rendered when GTM is configured. Analytics and ads stay denied until the visitor accepts. */
 export function ConsentBanner({ locale }: { locale: Locale }) {
   const c = getDictionary(locale).consent
-  const [open, setOpen] = useState(false)
+  // Not in the server HTML. In the browser it shows until a choice is saved (or when "Cookie settings" reopens it).
+  const chosen = useSyncExternalStore(subscribe, hasChoice, () => true)
+  const [mode, setMode] = useState<'auto' | 'open' | 'closed'>('auto')
   const [custom, setCustom] = useState(false)
   const [analytics, setAnalytics] = useState(false)
   const [ads, setAds] = useState(false)
 
   useEffect(() => {
-    const s = read()
-    if (!s) setOpen(true)
-    const reopen = () => { const cur = read(); setAnalytics(!!cur?.analytics); setAds(!!cur?.ads); setCustom(true); setOpen(true) }
+    const reopen = () => { const cur = read(); setAnalytics(!!cur?.analytics); setAds(!!cur?.ads); setCustom(true); setMode('open') }
     window.addEventListener(OPEN_EVENT, reopen)
     return () => window.removeEventListener(OPEN_EVENT, reopen)
   }, [])
 
-  if (!open) return null
-  const done = (a: boolean, m: boolean) => { save(a, m); setOpen(false); setCustom(false) }
+  if (!(mode === 'open' || (mode === 'auto' && !chosen))) return null
+  // 'closed' also hides it for this page view when localStorage is blocked and the choice cannot be stored.
+  const done = (a: boolean, m: boolean) => { save(a, m); setMode('closed'); setCustom(false) }
   const box = 'flex min-h-[44px] cursor-pointer items-start gap-3 py-1'
   return (
     <div role="dialog" aria-label={c.title} className="fixed inset-x-0 bottom-[57px] z-50 p-3 lg:bottom-0 lg:p-5">

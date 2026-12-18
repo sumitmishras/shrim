@@ -6,7 +6,7 @@ import { getSiteSettings, isPlaceholder } from '@/lib/site'
 import { ContactButtons } from '@/components/ContactButtons'
 import { SiteVisitForm } from '@/components/forms/SiteVisitForm'
 import { PageHero, Section } from '@/components/Section'
-import { Crumbs, JsonLd } from '@/components/JsonLd'
+import { Crumbs } from '@/components/JsonLd'
 
 // Reads the URL's query string (filters, prefill, reference), so it is rendered fresh for each visit instead of cached.
 export const dynamic = 'force-dynamic'

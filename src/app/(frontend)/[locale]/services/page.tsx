@@ -7,7 +7,7 @@ import { getSiteSettings } from '@/lib/site'
 import { LeadCta } from '@/components/LeadCta'
 import { PageHero, Section } from '@/components/Section'
 import { ServiceCard } from '@/components/ServiceCard'
-import { Crumbs, JsonLd } from '@/components/JsonLd'
+import { Crumbs } from '@/components/JsonLd'
 
 type P = { params: Promise<{ locale: string }> }
 

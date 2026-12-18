@@ -1,6 +1,6 @@
 import type { Payload } from 'payload'
 import { L } from './leads/labels'
-import { addDaysIST, istParts, todayIST } from './crm/dates'
+import { addDaysIST, istDate, istParts, todayIST } from './crm/dates'
 import { getFollowUps, getNewLeadsOn, STATUS_LABEL, type LeadRow } from './crm/stats'
 import { SITE_URL } from './site'
 import { sendTelegram, telegramConfigured } from './telegram'
@@ -41,5 +41,5 @@ export async function sendDigest(payload: Payload): Promise<'sent' | 'nothing-to
 /** The digest goes out once a day between 9:00 and 11:59 IST (a late start still sends it). */
 export function shouldSendDigest(now: Date, lastSent: string | null) {
   const { hour } = istParts(now)
-  return hour >= 9 && hour < 12 && lastSent !== todayIST()
+  return hour >= 9 && hour < 12 && lastSent !== istDate(now)
 }

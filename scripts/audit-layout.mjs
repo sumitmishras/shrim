@@ -4,9 +4,11 @@ import { chromium } from 'playwright'
 
 const base = process.argv.find((a) => a.startsWith('http')) || 'http://localhost:3000'
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7)
+// A published project page to check (the demo data from `npm run samples:publish` has nine).
+const projectPath = await fetch(`${base}/api/projects?limit=1&depth=0&where[status][equals]=published`).then((r) => r.json()).then((d) => (d.docs?.[0] ? `/projects/${d.docs[0].slug}` : null)).catch(() => null)
 const paths = [
   '/', '/services', '/services/house-construction', '/services/interior', '/services/renovation', '/services/fabrication', '/services/turnkey',
-  '/commercial', '/projects', '/projects/sample-project-1', '/about', '/contact', '/guides', '/privacy-policy', '/terms',
+  '/commercial', '/projects', ...(projectPath ? [projectPath] : []), '/about', '/contact', '/guides', '/privacy-policy', '/terms',
   '/site-visit', '/site-visit?service=interior', '/cost-calculator', '/cost-calculator?area=1800&floors=2', '/thank-you?ref=SHR-2026-0001', '/this-page-does-not-exist',
 ].filter((p) => !only || p.includes(only))
 const widths = [360, 768, 1280]

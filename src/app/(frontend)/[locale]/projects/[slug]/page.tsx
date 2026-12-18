@@ -12,7 +12,7 @@ import { LeadCta } from '@/components/LeadCta'
 import { Lightbox } from '@/components/Lightbox'
 import { Section, SectionHead } from '@/components/Section'
 import { Testimonials } from '@/components/Testimonials'
-import { Crumbs, JsonLd } from '@/components/JsonLd'
+import { Crumbs } from '@/components/JsonLd'
 
 export function generateStaticParams() {
   return []
@@ -109,7 +109,7 @@ export default async function ProjectPage({ params }: P) {
       {tm && (
         <Section>
           <SectionHead title={pt.testimonial} />
-          <div className="max-w-xl"><Testimonials items={[tm]} /></div>
+          <div className="max-w-2xl"><Testimonials items={[tm]} wide /></div>
         </Section>
       )}
 

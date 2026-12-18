@@ -55,4 +55,6 @@ node_modules/
 /media
 .env
 .env.*
+.env*
+# keep the template (must come after the .env* rules)
 !.env.example

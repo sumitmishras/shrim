@@ -6,7 +6,7 @@ import { pageMeta } from '@/lib/meta'
 import { CALC_LIMITS } from '@/lib/leads/options'
 import { CalculatorForm } from '@/components/forms/CalculatorForm'
 import { PageHero, Section } from '@/components/Section'
-import { Crumbs, JsonLd } from '@/components/JsonLd'
+import { Crumbs } from '@/components/JsonLd'
 
 // Reads the URL's query string (filters, prefill, reference), so it is rendered fresh for each visit instead of cached.
 export const dynamic = 'force-dynamic'

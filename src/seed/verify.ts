@@ -53,10 +53,10 @@ async function main() {
   try { await payload.create({ collection: 'services', data: { title: 'x', slug: 'x' }, user: staff, overrideAccess: false }) } catch { denied2 = true }
   ok(denied2, 'staff cannot create services')
 
-  // Public cannot see drafts
-  const pub = await payload.find({ collection: 'projects', overrideAccess: false })
+  // Public cannot see drafts (published demo content may exist, so ask for drafts only)
+  const pub = await payload.find({ collection: 'projects', overrideAccess: false, where: { status: { equals: 'draft' } } })
   ok(pub.totalDocs === 0, 'drafts hidden from public')
-  const pubG = await payload.find({ collection: 'guides', overrideAccess: false })
+  const pubG = await payload.find({ collection: 'guides', overrideAccess: false, where: { status: { equals: 'draft' } } })
   ok(pubG.totalDocs === 0, 'draft guides hidden from public')
   // Testimonial consent rule
   let blocked = false

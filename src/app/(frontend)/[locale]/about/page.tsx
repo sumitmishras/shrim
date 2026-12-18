@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { getDictionary } from '@/i18n/dictionary'
 import { getAbout } from '@/lib/data'
 import { getLocale } from '@/lib/locale'
-import { img, rows } from '@/lib/media'
+import { img } from '@/lib/media'
 import { pageMeta } from '@/lib/meta'
 import { getSiteSettings } from '@/lib/site'
 import { LeadCta } from '@/components/LeadCta'
@@ -11,7 +11,7 @@ import { Photo } from '@/components/Photo'
 import { ProcessSection } from '@/components/ProcessSection'
 import { Reveal } from '@/components/Reveal'
 import { PageHero, Section, SectionHead } from '@/components/Section'
-import { Crumbs, JsonLd } from '@/components/JsonLd'
+import { Crumbs } from '@/components/JsonLd'
 
 type P = { params: Promise<{ locale: string }> }
 

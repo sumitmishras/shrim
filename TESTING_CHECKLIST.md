@@ -15,6 +15,17 @@ Kuch galat lage to us step ka number aur screenshot bhej dijiye.
 3. `npm run dev`
 4. Browser me `http://localhost:3000` kholiye. ✅ Site dikhni chahiye.
 
+### Demo content (poori bhari hui site dekhne ke liye, sirf local)
+
+`npm run samples:publish` chalaiye. Isse site me demo content aa jaata hai: 9 projects (before/after aur gallery photos ke saath),
+6 testimonials, 4 poori guides (English + Hindi), About page ki story aur team photos, services ki photos, demo phone/WhatsApp,
+social links, project count, aur CRM me 24 demo leads (new, follow-up, overdue, won, lost). Saari photos illustrations hain.
+
+- **Ye sab nakli hai.** Naam, numbers, reviews, photos – kuch bhi asli nahi. Live site par kabhi mat jaane dijiye.
+- Admin dashboard ka banner batata rahega ki kya-kya abhi demo hai (step 16.2).
+- Sab hatana ho: `npm run samples:unpublish` (step 11.11). Dobara chahiye: phir se `samples:publish` (har baar naya bana deta hai).
+- Server `npm start` (production) se chal raha ho to script ke baad server restart kijiye.
+
 **Rate limit ka dhyaan:** ek computer se ghante me sirf 5 forms jaa sakte hain (spam se bachne ke liye). Testing me 5 se zyada ho jayein to
 terminal me `Ctrl+C` karke `npm run dev` dobara chalaiye (limit reset ho jaati hai). Ya `.env` me `LEAD_RATE_LIMIT=50` likh dijiye.
 
@@ -176,7 +187,7 @@ Ek-do TEST leads bana lijiye. Phone par bhi kijiye.
 | 11.8 | Hindi tab me (upar language picker) same project ka Hindi text | admin | `/hi/projects/<slug>` par Hindi |
 | 11.9 | Guide likhiye aur publish karein | admin → Guides | http://localhost:3000/guides par aata hai, article me table of contents aur CTA box |
 | 11.10 | FAQ badaliye | admin → Faqs | Home ya service page par turant badalta hai |
-| 11.11 | **Sample content hatana:** terminal me `npm run samples:unpublish` | | `[SAMPLE – REPLACE]` wale projects/testimonials chhup jaate hain, nakli photos delete |
+| 11.11 | **Demo content hatana:** terminal me `npm run samples:unpublish` | | Demo projects, testimonials aur leads delete; guides wapas draft; demo phone/WhatsApp, social links, project count, map pin aur About story wapas placeholder; demo illustrations delete. **Jo cheez aapne edit kar di hai wo nahi hatti** (script batata hai kya chhoda) |
 
 ## 12. About, Contact, legal
 
@@ -223,7 +234,7 @@ Pehle **TRACKING.md** padhiye. GTM account banakar container ID (`GTM-XXXXXXX`) 
 | # | Kya karna hai | ✅ Result |
 |---|---|---|
 | 16.1 | Galat email se admin login 11 baar | 11th par "Too many failed login attempts" (15 minute rukna padega) |
-| 16.2 | Admin dashboard ka laal/pila warning box | Jab tak PLACEHOLDER / [SAMPLE / "UPDATE BEFORE LAUNCH" kahin bacha hai tab tak dikhega. **Launch se pehle ye khali hona chahiye** |
+| 16.2 | Admin dashboard ka laal/pila warning box | Jab tak PLACEHOLDER / [SAMPLE / "UPDATE BEFORE LAUNCH" kahin bacha hai, ya demo content (projects, testimonials, guides, leads, illustrations, demo numbers) live hai, tab tak dikhega. "Show" dabakar list dekhiye. **Launch se pehle ye khali hona chahiye** |
 | 16.3 | Saare TEST leads delete (admin me list se select karke) | |
 | 16.4 | `.env` me asli secrets: naya `PAYLOAD_SECRET`, strong admin password | Kabhi `.env` kisi ko mat bhejiye |
 
@@ -236,5 +247,5 @@ Ye commands sirf developer ke liye hain (`shrim/app` me):
 - `npm run test:logic` : validation, score, estimate, CSV, WhatsApp message, digest ka logic
 - `npm run test:e2e` : saare lead forms browser me (valid, invalid phone, no consent, honeypot, rate limit)
 - `npm run test:crm` : admin dashboard, filters, export, staff access
-- `node scripts/test-seo.mjs`, `node scripts/test-prod.mjs`, `node scripts/test-tracking-e2e.mjs on`
+- `node scripts/test-seo.mjs`, `node scripts/test-prod.mjs`, `node scripts/test-tracking-e2e.mjs on` (SEO/prod/audits ko kam se kam ek published project chahiye: `npm run samples:publish`)
 - `npm run audit:a11y`, `node scripts/audit-layout.mjs`, `npm run audit:admin`

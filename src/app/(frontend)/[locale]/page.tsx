@@ -21,8 +21,8 @@ import { Section, SectionHead } from '@/components/Section'
 import { ServiceCard } from '@/components/ServiceCard'
 import { Testimonials } from '@/components/Testimonials'
 import { TrustStrip } from '@/components/TrustStrip'
-import { Crumbs, JsonLd } from '@/components/JsonLd'
-import { articleLd, faqLd, serviceLd } from '@/lib/jsonld'
+import { JsonLd } from '@/components/JsonLd'
+import { faqLd } from '@/lib/jsonld'
 
 type P = { params: Promise<{ locale: string }> }
 

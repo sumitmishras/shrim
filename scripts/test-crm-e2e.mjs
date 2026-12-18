@@ -21,6 +21,15 @@ const ymd = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/
 const addDays = (n) => ymd(new Date(Date.now() + n * 86400000))
 const day = (n) => `${addDays(n)}T12:00:00.000Z`
 const mk = async (d) => (await A('/leads', { method: 'POST', body: JSON.stringify(d) }).then(j)).doc
+// Other leads (for example the demo data) may exist, so expected numbers are worked out from the API, the same way the dashboard does.
+const money = (n) => { const t = (x) => String(Number(x.toFixed(2))); return n >= 1e7 ? `₹${t(n / 1e7)} Cr` : `₹${t(n / 1e5)} Lakh` }
+const wonThisMonth = async () => {
+  const docs = (await A('/leads?where[status][equals]=won&limit=500&depth=0').then(j)).docs
+  let v = 0
+  for (const l of docs) { const at = l.wonDate ?? [...(l.statusHistory ?? [])].reverse().find((h) => h.to === 'won')?.at; if (at && ymd(new Date(at)).slice(0, 7) === ymd().slice(0, 7)) v += l.wonAmount ?? 0 }
+  return v
+}
+const TEST_NAMES = /CRM (Overdue|DueToday|Future|New|Won|Lost|Hot|Calc)/
 const cleanup = async () => { await A('/leads?where[phone][like]=90000000', { method: 'DELETE' }); await A('/users?where[email][like]=crm-staff-test', { method: 'DELETE' }) }
 await cleanup()
 
@@ -61,7 +70,7 @@ try {
 
     // ===== Admin dashboard
     await loginUI(env.SEED_ADMIN_EMAIL, env.SEED_ADMIN_PASSWORD)
-    await page.locator('.shrim-dash').waitFor()
+    await page.locator('.shrim-wrap > .shrim-main .shrim-attention').waitFor()
     const dash = await page.locator('.shrim-dash').innerText()
     ok(/Overdue follow-ups/.test(dash) && /Follow-ups today/.test(dash) && /Pipeline/.test(dash) && /Leads by source/.test(dash), 'dashboard shows overdue, today, pipeline and source sections')
     const od = page.locator('li.shrim-row.is-overdue', { hasText: 'CRM Overdue' })
@@ -71,15 +80,20 @@ try {
     ok(col[0] > 150 && col[0] > col[1] + 60 && col[0] > col[2] + 60, `overdue text is red (rgb ${col.slice(0, 3)})`)
     ok(await page.locator('a.shrim-kpi.is-overdue').count() === 1, 'overdue counter is highlighted red')
     ok((await page.locator('li.shrim-row', { hasText: 'CRM DueToday' }).count()) >= 1, 'follow-up due today is listed')
-    ok(/₹5 Lakh/.test(await page.locator('a.shrim-kpi').nth(3).innerText()), 'won value this month shown (₹5 Lakh)')
-    ok(/Google Ads/.test(dash) && (await page.locator('.shrim-table tbody tr').count()) === 8, 'leads-by-source table (7 channels + total)')
-    const srcRow = (await page.locator('.shrim-table tr', { hasText: 'Google Ads' }).innerText()).match(/\d+/g).map(Number)
+    const wonExpected = money(await wonThisMonth())
+    ok((await page.locator('a.shrim-kpi').nth(3).innerText()).includes(wonExpected), `won value this month shown (${wonExpected}, includes the ₹5 Lakh test lead)`)
+    ok(/Google Ads/.test(dash) && (await page.locator('.shrim-src-table tbody tr').count()) === 7 && (await page.locator('.shrim-src-table tfoot tr').count()) === 1, 'leads-by-source table (7 channels + total)')
+    const srcRow = []
+    for (const w of ['7d', '30d', '90d']) {
+      await page.locator('.shrim-seg button', { hasText: w }).click()
+      srcRow.push(Number((await page.locator('.shrim-src-table tbody tr', { hasText: 'Google Ads' }).innerText()).match(/\d+/)[0]))
+    }
     ok(srcRow[0] >= 2 && srcRow[1] >= 2 && srcRow[2] >= 2, `Google Ads counts for 7/30/90 days (${srcRow})`)
     ok((await page.locator('.shrim-pipeline li').count()) === 8, 'pipeline shows all 8 statuses')
     const small = await page.evaluate(() => [...document.querySelectorAll('.shrim-dash a, .shrim-dash button')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.height && b.height < 43.5 }).map((e) => `${e.textContent.trim().slice(0, 20)} ${Math.round(e.getBoundingClientRect().height)}`))
     ok(small.length === 0, `dashboard tap targets all >= 44px${small.length ? ' (small: ' + small.slice(0, 4) + ')' : ''}`)
     await noOverflow('dashboard')
-    ok(await page.locator('.shrim-digest button').isVisible(), 'admin sees the "send digest" button')
+    ok(await page.locator('.shrim-quick button', { hasText: 'Send digest' }).isVisible(), 'admin sees the "send digest" button')
     await page.screenshot({ path: process.env.SHOTS ? `${process.env.SHOTS}/crm-dash-360.png` : '/dev/null', fullPage: true }).catch(() => {})
     await page.locator('li.shrim-row', { hasText: 'CRM Overdue' }).locator('a.shrim-row-main').click()
     await page.waitForURL(new RegExp(`/leads/${overdue.id}`))
@@ -116,7 +130,8 @@ try {
     await page.waitForURL(/scoreBand/)
     await page.locator('tbody tr', { hasText: 'CRM Hot' }).waitFor()
     await page.waitForTimeout(500)
-    ok((await page.locator('tbody tr').count()) === 1, 'score filter (Hot) shows the hot lead only')
+    const hotRows = await page.locator('tbody tr').allInnerTexts()
+    ok(hotRows.some((r) => r.includes('CRM Hot')) && hotRows.every((r) => /\bhot\b/i.test(r)) && !hotRows.some((r) => TEST_NAMES.test(r) && !r.includes('CRM Hot')), `score filter (Hot) shows hot leads only (${hotRows.length})`)
     await page.goto(`${BASE}/admin/collections/leads`)
     await sel(2).selectOption('google-ads')
     await page.waitForURL(/channel/)
@@ -129,7 +144,8 @@ try {
     await page.waitForURL(/service/)
     await page.locator('tbody tr', { hasText: 'CRM Overdue' }).waitFor()
     await page.waitForTimeout(500)
-    ok((await page.locator('tbody tr').count()) === 1, 'service filter (Interior) works')
+    const svcRows = await page.locator('tbody tr').allInnerTexts()
+    ok(svcRows.some((r) => r.includes('CRM Overdue')) && !svcRows.some((r) => TEST_NAMES.test(r) && !r.includes('CRM Overdue')), `service filter (Interior) works (${svcRows.length})`)
     await page.goto(`${BASE}/admin/collections/leads`)
     await sel(4).selectOption('today')
     await page.waitForURL(/createdAt/)
@@ -154,7 +170,8 @@ try {
     ok(csv.includes('CRM Overdue <b>') && csv.includes('SHR-'), 'CSV has the leads')
     ok(csv.includes(`'=HYPERLINK(""http://evil.example"")`) && !csv.includes('\n"=HYPERLINK') && !csv.includes(',=HYPERLINK'), 'CSV neutralises formula injection')
     const won = await (await A('/leads/export?where[and][0][status][equals]=won')).text()
-    ok(won.trim().split('\r\n').length === 2 && won.includes('CRM Won'), 'CSV honours filters (won only)')
+    const wonCount = (await A('/leads?where[status][equals]=won&limit=1&depth=0').then(j)).totalDocs
+    ok(won.trim().split('\r\n').length === wonCount + 1 && won.includes('CRM Won') && !won.includes('CRM Lost'), `CSV honours filters (won only: ${wonCount})`)
     await ctx.close()
 
     // ===== Staff
@@ -172,8 +189,8 @@ try {
     await p2.goto(`${BASE}/admin/login`)
     await p2.locator('#field-email').fill('crm-staff-test@example.com'); await p2.locator('#field-password').fill('Staff-Test-12345!')
     await p2.locator('button[type=submit]').click(); await p2.waitForURL(/\/admin(\/)?$/)
-    await p2.locator('.shrim-dash').waitFor()
-    ok((await p2.locator('.shrim-digest').count()) === 0, 'staff dashboard has no admin-only buttons')
+    await p2.locator('.shrim-wrap > .shrim-main .shrim-attention').waitFor()
+    ok((await p2.locator('.shrim-quick button', { hasText: 'Send digest' }).count()) === 0 && (await p2.locator('.shrim-quick a', { hasText: 'Add project' }).count()) === 0 && (await p2.locator('.shrim-banner').count()) === 0 && (await p2.locator('.shrim-quick a', { hasText: 'Add lead' }).count()) === 1, 'staff dashboard has no admin-only buttons or launch banner, but can add a lead')
     await p2.goto(`${BASE}/admin/collections/leads`)
     await p2.locator('.shrim-filters').waitFor()
     ok((await p2.locator('.shrim-filter-actions a', { hasText: 'Export CSV' }).count()) === 0, 'staff list has no Export CSV button')
@@ -199,12 +216,19 @@ try {
     if (ymd(new Date(yd.createdAt)) === addDays(-1)) {
       tg.length = 0
       await A('/leads/digest', { method: 'POST' })
-      ok((tg[0]?.text || '').includes('New leads yesterday (1)') && tg[0].text.includes('CRM Yesterday'), 'digest lists yesterday’s new leads')
+      ok(/New leads yesterday \(\d+\)/.test(tg[0]?.text || '') && tg[0].text.includes('CRM Yesterday'), 'digest lists yesterday’s new leads')
     } else console.log('SKIP  yesterday-leads check (API ignored createdAt override)')
     // nothing to report -> nothing is sent
     await cleanup(); tg.length = 0
-    const r2 = await A('/leads/digest', { method: 'POST' }).then(j)
-    ok(r2.result === 'nothing-to-report' && tg.length === 0, 'digest with nothing to report sends nothing')
+    // Only meaningful when no other lead (e.g. demo data) is due, overdue or new yesterday.
+    const day0 = new Date(`${addDays(1)}T00:00:00+05:30`).toISOString(), yStart = new Date(`${addDays(-1)}T00:00:00+05:30`).toISOString(), tStart = new Date(`${addDays(0)}T00:00:00+05:30`).toISOString()
+    const due = (await A(`/leads?where[and][0][status][not_in]=won,lost&where[and][1][nextFollowUp][less_than]=${day0}&limit=1&depth=0`).then(j)).totalDocs
+    const fresh = (await A(`/leads?where[and][0][createdAt][greater_than_equal]=${yStart}&where[and][1][createdAt][less_than]=${tStart}&limit=1&depth=0`).then(j)).totalDocs
+    if (due + fresh > 0) console.log('SKIP  "nothing to report" check: other leads are due or new (demo data?)')
+    else {
+      const r2 = await A('/leads/digest', { method: 'POST' }).then(j)
+      ok(r2.result === 'nothing-to-report' && tg.length === 0, 'digest with nothing to report sends nothing')
+    }
   }
 } catch (e) {
   console.log('FAIL  test crashed:', String(e.message || e).split('\n')[0]); fails++

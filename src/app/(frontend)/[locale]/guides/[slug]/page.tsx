@@ -16,7 +16,7 @@ import { Photo } from '@/components/Photo'
 import { Prose } from '@/components/Prose'
 import { Section } from '@/components/Section'
 import { Crumbs, JsonLd } from '@/components/JsonLd'
-import { articleLd, faqLd, serviceLd } from '@/lib/jsonld'
+import { articleLd } from '@/lib/jsonld'
 
 export function generateStaticParams() {
   return []
@@ -46,9 +46,13 @@ export default async function GuidePage({ params }: P) {
   const svc = typeof g.relatedService === 'object' && g.relatedService ? (g.relatedService as Service) : null
   const date = g.publishedAt ? new Date(g.publishedAt).toLocaleDateString(locale === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : null
 
-  // CTA box in the middle of the article: split the content in two halves.
+  // CTA box in the middle of the article: split the content in two halves, just before the heading nearest the
+  // middle, so a heading is never separated from its own text.
   const kids = content?.root.children ?? []
-  const mid = Math.ceil(kids.length / 2)
+  const headings = kids.map((k, i) => ((k as { type?: string }).type === 'heading' && i > 0 ? i : -1)).filter((i) => i > 0)
+  const mid = headings.length
+    ? headings.reduce((best, i) => (Math.abs(i - kids.length / 2) < Math.abs(best - kids.length / 2) ? i : best))
+    : Math.ceil(kids.length / 2)
   const half = (c: unknown[]) => ({ ...content, root: { ...content!.root, children: c } })
   const cover = img(g.cover, 'hero')
 

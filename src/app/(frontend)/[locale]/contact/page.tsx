@@ -7,7 +7,7 @@ import { ContactButtons } from '@/components/ContactButtons'
 import { ShortLeadForm } from '@/components/forms/ShortLeadForm'
 import { MapEmbed } from '@/components/MapEmbed'
 import { PageHero, Section } from '@/components/Section'
-import { Crumbs, JsonLd } from '@/components/JsonLd'
+import { Crumbs } from '@/components/JsonLd'
 
 type P = { params: Promise<{ locale: string }> }
 

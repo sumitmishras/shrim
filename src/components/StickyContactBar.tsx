@@ -21,9 +21,12 @@ export function StickyContactBar({ locale, s }: { locale: Locale; s: SiteSetting
         <Link href={localePath(locale, '/site-visit')} data-track="cta_click" className={`${item} bg-accent text-accent-ink`}><Cal />{t.bookVisitShort}</Link>
       </nav>
       {wa && (
-        <a href={wa} data-track="whatsapp_click" target="_blank" rel="noopener noreferrer" aria-label={t.whatsapp} className="fixed bottom-6 right-6 z-40 hidden size-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lg transition-transform hover:scale-105 lg:flex">
-          <Chat />
-        </a>
+        // A landmark of its own, so screen-reader users can find it (axe "region" rule).
+        <aside aria-label={t.whatsapp} className="fixed bottom-6 right-6 z-40 hidden lg:block">
+          <a href={wa} data-track="whatsapp_click" target="_blank" rel="noopener noreferrer" aria-label={t.whatsapp} className="flex size-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lg transition-transform hover:scale-105">
+            <Chat />
+          </a>
+        </aside>
       )}
     </>
   )

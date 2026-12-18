@@ -3,12 +3,12 @@ import { cardGrid } from '@/lib/grid'
 import { file } from '@/lib/media'
 import { Reveal } from './Reveal'
 
-/** Video testimonials first, then text. Renders nothing when there are none. */
-export function Testimonials({ items }: { items: Testimonial[] }) {
+/** Video testimonials first, then text. Renders nothing when there are none. `wide`: one column filling its container. */
+export function Testimonials({ items, wide = false }: { items: Testimonial[]; wide?: boolean }) {
   if (!items.length) return null
   const sorted = [...items].sort((a, b) => Number(!!file(b.video)) - Number(!!file(a.video)))
   return (
-    <ul className={cardGrid(sorted.length)}>
+    <ul className={wide ? 'grid gap-5' : cardGrid(sorted.length)}>
       {sorted.map((t, i) => {
         const v = file(t.video)
         return (

@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Icon from './dashboard/Icon'
 
 const TEXT: Record<string, string> = {
   sent: 'Sent. Check Telegram.', 'nothing-to-report': 'Nothing to report today (no follow-ups, no new leads yesterday).',
@@ -19,9 +20,11 @@ export default function SendDigestButton() {
     setBusy(false)
   }
   return (
-    <div className="shrim-digest">
-      <button type="button" className="shrim-btn" disabled={busy} onClick={send}>{busy ? 'Sending…' : '✉ Send today’s digest to Telegram now'}</button>
-      {msg && <p role="status">{msg}</p>}
-    </div>
+    <>
+      <button type="button" className="shrim-btn shrim-btn-ghost" disabled={busy} aria-busy={busy} onClick={send}>
+        <Icon name="send" /><span className="shrim-lbl-long">{busy ? 'Sending…' : 'Send digest to Telegram'}</span><span className="shrim-lbl-short">{busy ? 'Sending…' : 'Send digest'}</span>
+      </button>
+      <p role="status" className="shrim-digest-msg" hidden={!msg}>{msg}</p>
+    </>
   )
 }
