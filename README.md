@@ -1,4 +1,5 @@
 # SHRIM
+[हिंदी में पढ़ें](README.hi.md) · [Report a bug or suggest a feature](https://github.com/sumitmishras/shrim/issues/new/choose)
 
 A Hindi and English construction website with a cost calculator and a lead management dashboard. The sample services and project content focus on Lucknow, India.
 
@@ -28,7 +29,7 @@ Once Postgres is ready, run `npm run seed` and then `npm run dev`. Open [the sit
 
 ## Checks and contributions
 
-- Run `node --experimental-strip-types --test scripts/estimate.test.mjs` to check calculator examples without installing packages.
+- Run `node --experimental-strip-types --test scripts/estimate.test.mjs scripts/crm.test.mjs` to check calculator and CRM examples without installing packages.
 - Run `npm run test:logic` for lead, CRM and tracking checks after installing dependencies.
 - See the [manual checklist](TESTING_CHECKLIST.md), [tracking notes](TRACKING.md) and [Telegram setup](TELEGRAM_SETUP.md). Keep fictional sample content on disposable local databases only.
 

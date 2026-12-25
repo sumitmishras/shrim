@@ -1,4 +1,4 @@
-name: Calculator examples
+name: Calculator and CRM tests
 on:
   push:
     branches: [main]
@@ -16,4 +16,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --experimental-strip-types --test scripts/estimate.test.mjs
+      - run: node --experimental-strip-types --test scripts/estimate.test.mjs scripts/crm.test.mjs
