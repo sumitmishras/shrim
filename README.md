@@ -33,3 +33,7 @@ Once Postgres is ready, run `npm run seed` and then `npm run dev`. Open [the sit
 - See the [manual checklist](TESTING_CHECKLIST.md), [tracking notes](TRACKING.md) and [Telegram setup](TELEGRAM_SETUP.md). Keep fictional sample content on disposable local databases only.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+## License
+
+SHRIM's original code is available under the [MIT License](LICENSE). Third-party materials retain their own licenses, including the [bundled fonts](src/fonts/LICENSE.txt).
