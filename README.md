@@ -1,67 +1,35 @@
-# Payload Blank Template
+# SHRIM
 
-This template comes configured with the bare minimum to get started on anything you need.
+A Hindi and English construction website with a cost calculator and a lead management dashboard. The sample services and project content focus on Lucknow, India.
 
-## Quick start
+## Follow an enquiry through the code
 
-This template can be deployed directly from our Cloud hosting and it will setup MongoDB and cloud S3 object storage for media.
+1. A visitor selects a service, floor area and finish tier. The [estimator](src/lib/leads/estimate.ts) calculates a range using editable rates.
+2. The [lead handlers](src/collections/leadsEndpoints.ts) process enquiries. The [lead helpers](src/lib/leads) cover phone validation, scoring and source attribution.
+3. A team member can use the [CRM tools](src/lib/crm) to track follow-ups in Indian Standard Time, prepare WhatsApp messages and export CSV files.
 
-## Quick Start - local setup
+For example, at a **sample** rate of ₹2,000 per square foot, two floors of 1,000 square feet each cost ₹40 lakh before extras. A 10% margin gives ₹36–44 lakh. A per-square-foot basement extra uses the footprint once. These figures illustrate the code and are not a quote.
 
-To spin up this template locally, follow these steps:
+## Local setup
 
-### Clone
+Use Node.js 24.22.1 or newer, npm and Docker Compose. Start with a fresh local database.
 
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. If you've already cloned this repo, skip to [Development](#development).
+```sh
+git clone https://github.com/sumitmishras/shrim.git
+cd shrim
+npm ci
+cp .env.example .env
+docker compose up -d db
+```
 
-### Development
+In .env, keep the local database URL, set a random PAYLOAD_SECRET and choose local SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD values. Leave optional tracking and messaging credentials empty. Never commit .env.
 
-1. First [clone the repo](#clone) if you have not done so already
-2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `MONGODB_URL` from your Cloud project to your `.env` if you want to use S3 storage and the MongoDB database that was created for you.
+Once Postgres is ready, run `npm run seed` and then `npm run dev`. Open [the site](http://localhost:3000) or [Payload admin](http://localhost:3000/admin).
 
-3. `pnpm install && pnpm dev` to install dependencies and start the dev server
-4. open `http://localhost:3000` to open the app in your browser
+## Checks and contributions
 
-That's it! Changes made in `./src` will be reflected in your app. Follow the on-screen instructions to login and create your first admin user. Then check out [Production](#production) once you're ready to build and serve your app, and [Deployment](#deployment) when you're ready to go live.
+- Run `node --experimental-strip-types --test scripts/estimate.test.mjs` to check calculator examples without installing packages.
+- Run `npm run test:logic` for lead, CRM and tracking checks after installing dependencies.
+- See the [manual checklist](TESTING_CHECKLIST.md), [tracking notes](TRACKING.md) and [Telegram setup](TELEGRAM_SETUP.md). Keep fictional sample content on disposable local databases only.
 
-#### Docker (Optional)
-
-If you prefer to use Docker for local development instead of a local MongoDB instance, the provided docker-compose.yml file can be used.
-
-To do so, follow these steps:
-
-- Modify the `MONGODB_URL` in your `.env` file to `mongodb://127.0.0.1/<dbname>`
-- Modify the `docker-compose.yml` file's `MONGODB_URL` to match the above `<dbname>`
-- Run `docker-compose up` to start the database, optionally pass `-d` to run in the background.
-
-## How it works
-
-The Payload config is tailored specifically to the needs of most websites. It is pre-configured in the following ways:
-
-### Collections
-
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
-
-- #### Users (Authentication)
-
-  Users are auth-enabled collections that have access to the admin panel.
-
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/3.x/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
-
-- #### Media
-
-  This is the uploads enabled collection. It features pre-configured sizes, focal point and manual resizing to help you manage your pictures.
-
-### Docker
-
-Alternatively, you can use [Docker](https://www.docker.com) to spin up this template locally. To do so, follow these steps:
-
-1. Follow [steps 1 and 2 from above](#development), the docker-compose file will automatically use the `.env` file in your project root
-1. Next run `docker-compose up`
-1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
-
-That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
-
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
